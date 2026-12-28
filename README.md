@@ -139,6 +139,8 @@ bash scripts/install.sh
 
 ## 验证状态
 
+[v0.4.3 整合记录](tasks/2026-12-28-session-043.md) 汇总两次独立实验。运行要求移至技能正文。仅授权检查时保持只读。原单可读但不可写且本轮明确批准本地实施时，在对话补齐六项后执行获批的本地工作，保留待回填草稿。正式记录未写入并读回时不能自动提交、推送或清场。精简检查未完成时列明缺口，结论保持待核实。
+
 v0.4.2 在 macOS 隔离目录运行 `bash tests/upgrade.sh`，覆盖正常升级、差异拦截、复核失效、备份和并发改动恢复。`bash tests/rules-042.sh` 检查规则与模板文字，实际会话行为需另验。
 
 在仓库根目录运行 `bash tests/node-preflight.sh`，检查文件预检和实际推送命令（需要 Bash、zsh、Git 和 Python 3）。运行 `bash tests/verify-node.sh`，用本地临时 Git 仓库测试读回工具。按[节点日志回归场景](tests/progress-log.md)检查安装后的实际表现。测试不向真实平台推送。
