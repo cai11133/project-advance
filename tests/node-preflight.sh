@@ -84,14 +84,14 @@ git commit -qm seed --allow-empty
 sha=$(git rev-parse HEAD)
 branch=codex/node-3
 line=$(grep '^git -c push.followTags=false push ' "$refs/node-closeout.md")
-[[ "$line" == 'git -c push.followTags=false push --recurse-submodules=no "${remote:?}" "${sha:?}:refs/heads/${branch:?}"' ]]
+test "$line" = 'git -c push.followTags=false push --recurse-submodules=no "${remote:?}" "${sha:?}:refs/heads/${branch:?}"'
 for shell in bash zsh; do
   command -v "$shell" >/dev/null || { echo "缺少 $shell，未验证"; exit 1; }
   git init -q --bare "$tmp/$shell"
   git remote add "$shell" "$tmp/$shell"
   remote="$shell" sha="$sha" branch="$branch" "$shell" -c "$line"
   if remote="$shell" sha='' branch="$branch" "$shell" -c "$line" 2>/dev/null; then exit 1; fi
-  [[ $(git ls-remote "$shell") == "$sha"$'\t'"refs/heads/$branch" ]]
+  test "$(git ls-remote "$shell")" = "$sha"$'\t'"refs/heads/$branch"
 done
 bash "$refs/verify-node.sh" bash "$branch" "$sha" zsh "$branch" "$sha"
 echo '节点预检和双 Shell 推送回归通过'
