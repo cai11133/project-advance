@@ -30,6 +30,8 @@
 
 ## 验收后自动同步和清场
 
+v0.4.1 在推送前用 [文件预检工具](references/check-node.py) 读取 Git 文件对象，避免把差异标记 `@@` 当作邮箱。预检需要 Python 3，使用标准库。命中风险或检查失败时停止，核对原始文件与授权后再处理。工具无法判断所有敏感内容。Bash 和 zsh 共用[同一条推送命令](references/node-closeout.md#文件预检与推送命令)，避免提交号和目标分支之间的冒号被误读。
+
 在项目里使用技能时，先告诉它什么时候交付、推到哪里、哪些临时文件可以清。比如：
 
 > 每个任务验收后自动推到 GitHub 和 Gitee 的同名工作分支，两端都核对成功后清理这次生成的临时文件。每个阶段结束时列出可精简的重复代码，等我确认再改。
@@ -127,7 +129,7 @@ bash scripts/install.sh
 
 ## 验证状态
 
-在仓库根目录运行 `bash tests/verify-node.sh`，用本地临时 Git 仓库测试读回工具。按[节点日志回归场景](tests/progress-log.md)检查安装后的实际表现。测试不向真实平台推送。
+在仓库根目录运行 `bash tests/node-preflight.sh`，检查文件预检和实际推送命令（需要 Bash、zsh、Git 和 Python 3）。运行 `bash tests/verify-node.sh`，用本地临时 Git 仓库测试读回工具。按[节点日志回归场景](tests/progress-log.md)检查安装后的实际表现。测试不向真实平台推送。
 
 | 验证内容 | 版本 | 平台 | 有记录的次数 |
 | --- | --- | --- | --- |
