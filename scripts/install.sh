@@ -29,13 +29,13 @@ cleanup() {
   local status=$?
   trap - EXIT HUP INT TERM
   if [[ -n "$work" ]]; then
-    if [[ -d "$work/previous" ]] && ! exists "$target"; then
+    if exists "$work/previous" && ! exists "$target"; then
       if ! mv "$work/previous" "$target"; then
         printf '自动恢复失败，旧版仍在 %s\n' "$work/previous" >&2
         exit 1
       fi
     fi
-    if [[ ! -d "$work/previous" ]]; then
+    if ! exists "$work/previous"; then
       rm -rf "$work"
     fi
   fi
@@ -78,6 +78,13 @@ if exists "$target" && [[ ! -d "$target" || -L "$target" || ! -f "$target/SKILL.
   fail "目标已存在但不是普通 Skill 目录：$target。请先检查或按 README 恢复。"
 fi
 
+upgrading=no
+if exists "$target"; then
+  upgrading=yes
+elif [[ -n "${SKILL_REVIEW_SHA256:-}" ]]; then
+  fail "复核的旧版已不存在，请重新核对安装路径。"
+fi
+
 skills_dir=$(dirname "$target")
 mkdir -p "$skills_dir"
 # 同一文件系统上的目录移动是重命名，避免 mv 跨盘回退到复制。
@@ -104,11 +111,17 @@ for required in SKILL.md GLOSSARY.md references/examples.md references/project-t
 done
 (cd "$work/next" && shasum -a 256 -c "$work/sha256")
 
-if exists "$target"; then
+if [[ "$upgrading" == yes ]]; then
+  command -v python3 >/dev/null || fail "升级检查需要 Python 3。"
+  check=(python3 -I -B "$repo/scripts/check-upgrade.py" "$target")
+  reviewed=$("${check[@]}" "$target" "$commit" "${SKILL_REVIEW_SHA256:-}")
   # 保留在本次锁内，先写全路径，再移动旧版。
   printf '%s\n' "$commit" "$target" "$work/previous" > "$recovery"
   printf '旧版备份位置：%s\n' "$work/previous"
   mv "$target" "$work/previous"
+  # 检查期间旧版若又有变化，退出并由 cleanup 恢复。
+  "${check[@]}" "$work/previous" "$commit" "$reviewed" >/dev/null
 fi
+! exists "$target" || fail "切换时目标重新出现，保留现场，请核对备份。"
 mv "$work/next" "$target"
 printf '已安装 %s 至 %s\n' "$commit" "$target"
