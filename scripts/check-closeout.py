@@ -27,9 +27,18 @@ def request(event):
                 return prompt if item.get("turn_id") == turn else ""
             if row.get("type") == "turn_context" and item.get("turn_id") != turn:
                 return ""
-            if not prompt and row.get("type") == "response_item" and item.get("role") == "user":
+            if prompt or row.get("type") != "response_item":
+                continue
+            if (item.get("type") == "function_call_output"
+                    and item.get("namespace") == "codex_app" and item.get("name") == "create_thread"):
+                match = re.fullmatch(r"<codex_delegation>\s*<source_thread_id>[0-9a-f-]+</source_thread_id>"
+                                     r"\s*<input>(.*)</input>\s*</codex_delegation>", item.get("output", ""), re.S)
+                if match:
+                    prompt = match.group(1).strip()
+            elif item.get("role") == "user":
                 prompt = " ".join(c.get("text", "") for c in item.get("content", [])
-                                  if c.get("type") == "input_text").strip()
+                                  if c.get("type") == "input_text" and not c.get("text", "").startswith(
+                                      ("# AGENTS.md instructions", "<environment_context>", "<hook_prompt "))).strip()
     return ""
 
 

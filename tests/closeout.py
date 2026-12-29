@@ -38,4 +38,17 @@ with tempfile.TemporaryDirectory() as home:
     assert run("结尾吧", sent+"已回填。")
     assert not run("结尾吧", sent+"逐端读回一致，已回填。")
     assert not run("解释函数","输出正常")
+    def desktop(text, namespace="codex_app"):
+        rows = [dict(type="event_msg",payload=dict(type="task_started",turn_id="b")),
+                dict(type="response_item",payload=dict(role="user",content=[
+                    dict(type="input_text",text="# AGENTS.md instructions 只读")])),
+                dict(type="response_item",payload=dict(type="function_call_output",namespace=namespace,
+                    name="create_thread",output="<codex_delegation>\n  <source_thread_id>abc</source_thread_id>"
+                    f"\n  <input>{text}</input>\n</codex_delegation>"))]
+        path.write_text("".join(json.dumps(r)+"\n" for r in rows))
+        return check(dict(hook_event_name="Stop",turn_id="b",stop_hook_active=False,
+                          transcript_path=str(path),last_assistant_message="可以结束了"))
+    assert desktop("结尾项目。")
+    assert not desktop("继续")
+    assert not desktop("结尾项目。","other")
 print("Stop reminder scenarios passed")
