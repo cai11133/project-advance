@@ -71,7 +71,7 @@ v0.4.1 在推送前用 [文件预检工具](references/check-node.py) 读取 Git
 安装脚本使用 Bash、Git 和 `shasum`。首次安装默认放在 `~/.agents/skills/project-advance`。脚本会同时检查这个位置和 `~/.codex/skills/project-advance`，只有一份就沿用原路径。两处都存在时，先用 Codex 确认可用副本，把另一份移出技能目录再重试。[Codex Skill 目录说明](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)
 
 ```bash
-git clone https://github.com/cai11133/project-advance.git &&
+git clone --branch v0.4.4 https://github.com/cai11133/project-advance.git &&
 cd project-advance &&
 bash scripts/install.sh
 ```
@@ -90,11 +90,11 @@ v0.4.2 开工前核对任务单六项，已批准且内容完整时直接执行�
 SKILL_REVIEW_SHA256='<核对后的复核摘要>' bash scripts/install.sh '<已核对的目标提交>'
 ```
 
-在已克隆的仓库目录运行。脚本默认安装当前 Git 提交，也可以运行 `bash scripts/install.sh <提交>` 安装指定版本。
+在已克隆的仓库目录运行。下例固定安装正式版。跟随当前分支时仍可先执行 `git pull --ff-only`，再运行 `bash scripts/install.sh`。脚本默认安装当前 Git 提交，也可以运行 `bash scripts/install.sh <提交>` 安装指定版本。
 
 ```bash
-git pull --ff-only &&
-bash scripts/install.sh
+git fetch origin tag v0.4.4 &&
+bash scripts/install.sh v0.4.4
 ```
 
 脚本在 Codex 技能扫描目录外组装文件，并根据 Git 原文逐一校验 SHA-256。校验通过后才切换目录，旧版保存在脚本显示的备份位置。备份含原目录中的本地文件，按需取回。升级后可在新 Codex 会话确认只发现一份 Skill。
@@ -138,6 +138,8 @@ bash scripts/install.sh
 - GitHub 路径的分支名未约定时使用 `<所用Agent>/<Issue编号>-<英文短名>`，可在项目的 `AGENTS.md` 里指定其他前缀。
 
 ## 验证状态
+
+[v0.4.4 发布核对](tasks/2026-12-29-release-044.md) 覆盖交付前主动收尾、推送后的读回与回填、清场和精简分开检查。可选提醒的测试与实际节点交付分别记录。详见[节点交付前检查](#节点交付前检查)。
 
 [v0.4.3 整合记录](tasks/2026-12-28-session-043.md) 收录 P3、P4 历史证据和 P5 桌面实测。运行要求移至技能正文。仅授权检查时保持只读。原单可读但不可写且本轮明确批准本地实施时，在对话补齐六项后执行获批的本地工作，保留待回填草稿。正式记录未写入并读回时不能自动提交、推送或清场。精简检查未完成时列明缺口，结论保持待核实。
 
@@ -183,5 +185,5 @@ MIT，详见 [LICENSE](LICENSE)。Copyright (c) 2026 cai11133
 项目任务达到验收点、用户要求结尾或收口、已交付后准备结束时，主动执行 project-advance 的节点收尾，不要求用户点名技能。普通问答、仅检查是否可结束及新会话首句「继续」只读，不因此取得写入权。
 先核对本轮授权与原任务，联动 project-progress-log。交付前逐项核实原单与日志四项总结、关联资料、同步、清场、精简。推送后核实逐端回执并回填同一条记录，清场和精简分列。回复以「节点收尾」列出这六项的实测、原因或缺口，不用“工作区干净”替代检查。只在本轮已批准范围内执行，缺权限给草稿，必做项未核实不能宣告完成。仅回填记录不触发新一轮收尾。
 
-开发版 0.4.4-dev 保留正式版手动入口 `$project-advance 继续`。本机可选 [Stop 提醒](scripts/check-closeout.py)，安装技能不会启用它。在 Codex 的 Stop 命令钩子中用可信 Python 3 的绝对路径加 `-I -B` 和审阅过的脚本绝对路径，确认信任后生效。取消该条钩子即可停用。
+v0.4.4 保留手动入口 `$project-advance 继续`。本机可选 [Stop 提醒](scripts/check-closeout.py)，安装技能不会启用它。在 Codex 的 Stop 命令钩子中用可信 Python 3 的绝对路径加 `-I -B` 和审阅过的脚本绝对路径，确认信任后生效。取消该条钩子即可停用。
 脚本只读当前会话末尾最多 1 MiB，按当前轮请求与回复文字识别漏项，最多补查一次。记录缺失、格式变动、长对话或措辞变化可能漏判。提醒无法验证执行结果，不增加授权。可运行 `python3 -I -B tests/closeout.py` 离线复核。
